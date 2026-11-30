@@ -1,0 +1,63 @@
+{
+  "profile": "guide",
+  "doc": {
+    "lang": "zh-CN",
+    "mode": "schematic",
+    "title": "用聪明杯泡金骏眉",
+    "subtitle": "一人份 · 底阀式聪明杯",
+    "cover_figure": {
+      "src": "figures/cover.svg",
+      "crop": [191, 0, 425, 462],
+      "alt": "带盖聪明杯和接茶杯的整体侧前视图，圆盘底座落在杯沿上。"
+    },
+    "facts": [
+      {"label": "金骏眉", "value": "3 g"},
+      {"label": "冲泡用水", "value": "200 mL"},
+      {"label": "注水温度", "value": "90 °C"},
+      {"label": "浸泡时间", "value": "2 分钟"}
+    ],
+    "preparation": "聪明杯、杯盖、底托、梯形滤纸、电子秤和小碟、带刻度的控温壶、计时器。选能托稳聪明杯的耐热杯（至少 250 mL）。"
+  },
+  "steps": [
+    {
+      "size": "half",
+      "title": "折边，放入滤纸",
+      "text": "沿底边、侧边压纹折好滤纸，撑开放入聪明杯。架上接茶杯，用热水淋透。聪明杯移回底托，倒掉润纸水。",
+      "figure": {
+        "src": "figures/01-filter.svg",
+        "alt": "先撑开梯形滤纸，再让润纸用的热水穿过滤纸和底阀，流入下方的杯子。"
+      },
+      "source": "Clever Coffee Brewers｜滤纸折边、润纸及底阀操作 https://cleverbrewing.coffee/products/clever-dripper"
+    },
+    {
+      "size": "half",
+      "title": "称茶，倒入滤纸",
+      "text": "把小碟放上秤，归零后称出 3 g 金骏眉。将茶叶倒入滤纸，聪明杯留在底托上。",
+      "figure": {
+        "src": "figures/02-leaves.svg",
+        "alt": "电子秤显示 3 g，称好的干茶随即倒进聪明杯的滤纸里。"
+      },
+      "source": "Amsterdam Teas｜金骏眉单杯浸泡配比 https://amsterdamteas.com/collections/china/products/jin-jun-mei"
+    },
+    {
+      "size": "half",
+      "title": "注水，盖上杯盖",
+      "text": "聪明杯留在底托上。用 90 °C 的热水均匀淋过茶叶，共注入 200 mL。注完即开始计时，盖上杯盖浸泡 2 分钟。",
+      "figure": {
+        "src": "figures/03-steep.svg",
+        "alt": "水壶向聪明杯注水，随后盖上杯盖浸泡。此时聪明杯下方没有接茶杯。"
+      },
+      "source": "Amsterdam Teas｜选取单杯浸泡建议中的 90 °C、2 分钟 https://amsterdamteas.com/collections/china/products/jin-jun-mei"
+    },
+    {
+      "size": "half",
+      "title": "架上杯口，滤出茶汤",
+      "text": "时间到，握住把手，把聪明杯放到空杯正中。杯沿顶开底阀，茶汤流下。等到只剩零星几滴，再移开聪明杯。",
+      "figure": {
+        "src": "figures/04-drain.svg",
+        "alt": "虚线和向下箭头标出落杯位置。放大图中，底座已与杯沿接触，茶汤从中央出口流入杯中。"
+      },
+      "source": "Clever Coffee Brewers｜杯沿开启底阀及沥干 https://cleverbrewing.coffee/products/clever-dripper"
+    }
+  ]
+}

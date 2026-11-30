@@ -18,6 +18,7 @@ import mimetypes
 import re
 import sys
 from pathlib import Path
+from xml.etree import ElementTree as ET
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 TEMPLATE = SKILL_DIR / "assets" / "template.html"
@@ -96,6 +97,8 @@ class Ctx:
         self.base = base
         self.rep = rep
         self.doc = data.get("doc", {})
+        self.guide = data.get("profile", "work") == "guide"
+        self.lang = self.doc.get("lang") or "en"
         self.mode = self.doc.get("mode", "photo")
         self.parts = {p.get("item"): p for p in data.get("parts", [])}
         self.tools = {t.get("id"): t for t in data.get("tools", [])}
@@ -109,6 +112,9 @@ class Ctx:
 
     def path(self, rel: str) -> Path:
         return (self.base / rel).resolve()
+
+    def label(self, english: str, chinese: str) -> str:
+        return chinese if self.lang.lower().split("-")[0] == "zh" else english
 
 
 # --------------------------------------------------------------------------- overlays
@@ -251,7 +257,9 @@ def render_figure(fig: dict | None, where: str, ctx: Ctx, free: bool = False) ->
             ctx.auto_open.append({"text": f"Figure geometry is estimated, not measured ({where}). Provide dimensions or CAD and redraw.", "source": src, "auto": True})
         if path.suffix.lower() not in (".svg", ".png"):
             ctx.rep.warn(f"{where}: illustration source is {path.suffix} — expected .svg or .png line work")
-    else:
+    elif kind == "schematic" and not ctx.guide:
+        ctx.rep.error(f"{where}: schematic figures require the guide profile")
+    elif kind != "schematic":
         ctx.rep.error(f"{where}: unknown figure kind {kind!r}")
     try:
         W, H = image_size(path)
@@ -262,8 +270,9 @@ def render_figure(fig: dict | None, where: str, ctx: Ctx, free: bool = False) ->
     u = max(vw / 700.0, vh / 560.0)
     img_id = ctx.next_id("img")
     ov = render_overlays(fig.get("overlays", []), u, img_id, where, ctx)
-    ctx.figures.append(f"{where}: {src}")
-    label = esc(fig.get("caption") or where)
+    origin = f" ({fig['source']})" if fig.get("source") else ""
+    ctx.figures.append(f"{where}: {src}{origin}")
+    label = esc(fig.get("alt") or fig.get("caption") or where)
     svg = (
         f'<svg viewBox="{num(float(vx))} {num(float(vy))} {num(float(vw))} {num(float(vh))}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="{label}">'
         f'<defs><image id="{img_id}" href="{data_uri(path)}" x="0" y="0" width="{num(W)}" height="{num(H)}" preserveAspectRatio="none"/></defs>'
@@ -302,59 +311,119 @@ def sheet(inner: str, cls: str = "") -> dict:
 def cover_sheet(ctx: Ctx, status: str, fig: str) -> dict:
     d = ctx.doc
     name = d.get("name") or str(d.get("title", "")).upper()
+    tr = ctx.label
     models = " · ".join(d.get("models", []))
     badges = "".join(f'<span class="badge">{esc(b)}</span>' for b in d.get("badges", []))
+    heading = f'<header><h1 class="name">{esc(name)}</h1>'
+    if name.casefold() != str(d.get("title", "")).casefold():
+        heading += f'<div class="title">{esc(d["title"])}</div>'
+    if d.get("subtitle"):
+        heading += f'<p class="intro">{esc(d["subtitle"])}</p>'
+    heading += "</header>"
+    if badges:
+        badges = f'<div class="badges">{badges}</div>'
+
+    if ctx.guide:
+        facts = []
+        for fact in d.get("facts", []):
+            if not isinstance(fact, dict) or not fact.get("label") or fact.get("value") in (None, ""):
+                ctx.rep.error("doc.facts entries need a label and value")
+                continue
+            facts.append(f'<div><dt>{esc(fact["label"])}</dt><dd>{esc(fact["value"])}</dd></div>')
+        rail = f'<dl class="facts">{"".join(facts)}</dl>' if facts else ""
+        prep = ""
+        if d.get("preparation"):
+            prep = (f'<div class="prep"><strong>{tr("Have ready", "准备")}</strong>'
+                    f'<span>{esc(d["preparation"])}</span></div>')
+        if not fig:
+            links = (f'<li><a href="#step-{n}">{esc(st.get("title"))}</a></li>'
+                     for n, st in enumerate(ctx.data.get("steps", []), 1))
+            fig = f'<ol class="contents">{"".join(links)}</ol>'
+        return sheet(f'{heading}{badges}{fig}<div class="cover-base">{rail}{prep}</div>', "cover")
+
     rows = [
-        ("Document no.", d.get("number")), ("Title", d.get("title")), ("Revision", d.get("revision")),
-        ("Date", d.get("date", "")), ("Models", models), ("Figures", "Photographs" if ctx.mode == "photo" else "Technical illustrations"),
-        ("Source", d.get("source", "")), ("Status", status),
+        (tr("Document no.", "文件编号"), d.get("number")), (tr("Revision", "版本"), d.get("revision")),
+        (tr("Date", "日期"), d.get("date")), (tr("Models", "适用型号"), models),
+        (tr("Figures", "图示"), tr("Photographs", "照片") if ctx.mode == "photo" else tr("Technical illustrations", "技术插图")),
+        (tr("Source", "来源"), d.get("source")), (tr("Status", "状态"), status),
     ]
     if d.get("company"):
-        rows.insert(0, ("Company", d["company"]))
-    table = "".join(f'<tr><td class="k">{esc(k)}</td><td>{esc(v)}</td></tr>' for k, v in rows)
-    title_line = "" if name.strip().upper() == str(d.get("title", "")).strip().upper() else f'<div class="title">{esc(d.get("title", ""))}</div>'
-    inner = (
-        f'<div class="cover" style="display:contents">'
-        f'<div><div class="name">{esc(name)}</div>{title_line}'
-        f'{f"<div class=models>Models: {esc(models)}</div>" if models else ""}</div>'
-        f'{fig}<div class="badges">{badges}</div><table class="doc">{table}</table></div>'
-    )
-    return sheet(inner, "cover")
+        rows.insert(0, (tr("Company", "单位"), d["company"]))
+    table = "".join(f'<tr><th scope="row">{esc(k)}</th><td>{esc(v)}</td></tr>' for k, v in rows if v)
+    return sheet(f'{heading}{fig}{badges}<table class="doc">{table}</table>', "cover")
 
 
 def part_card(p: dict, ctx: Ctx) -> str:
     where = f"part {p.get('item')}"
-    pic = picture(p, ctx, where) or '<span class="sub">no picture</span>'
+    pic = picture(p, ctx, where)
     pn = p.get("part_no")
-    pn_html = f"<b>{esc(pn)}</b>" if pn else '<span class="missing">missing</span>'
-    torque = f'<div class="meta">Torque <b>{esc(p["torque"])}</b></div>' if p.get("torque") else ""
+    pn_html = f'<div class="meta">{ctx.label("Part no.", "零件号")} <b>{esc(pn)}</b></div>' if pn else ""
+    torque = f'<div class="meta">{ctx.label("Torque", "扭矩")} <b>{esc(p["torque"])}</b></div>' if p.get("torque") else ""
     note = f'<div class="meta">{esc(p["note"])}</div>' if p.get("note") else ""
     qty = p.get("qty", "")
     qty_txt = f"{qty}×" if isinstance(qty, (int, float)) else esc(qty)
     return (
         f'<div class="part"><div class="top">{ball(p.get("item"))}<span class="qty">{qty_txt}</span></div>'
-        f'<div class="pic">{pic}</div><div class="nm">{esc(p.get("name"))}</div>'
-        f'<div class="meta">Part no. {pn_html}</div>{torque}{note}</div>'
+        f'{f"<div class=pic>{pic}</div>" if pic else ""}<div class="nm">{esc(p.get("name"))}</div>'
+        f'{pn_html}{torque}{note}</div>'
     )
 
 
 def parts_sheets(ctx: Ctx) -> list[dict]:
     parts = ctx.data.get("parts", [])
     tools = ctx.data.get("tools", [])
-    chunks = [parts[i:i + PARTS_PER_SHEET] for i in range(0, len(parts), PARTS_PER_SHEET)] or [[]]
+    if not parts and not tools:
+        return []
+    chunks = [parts[i:i + PARTS_PER_SHEET] for i in range(0, len(parts), PARTS_PER_SHEET)]
     out = []
+    part_title = ctx.label("Materials", "材料") if ctx.guide else ctx.label("Parts", "零件")
+    tool_title = ctx.label("Equipment", "用具") if ctx.guide else ctx.label("Tools", "工具")
     for ci, chunk in enumerate(chunks):
-        head = "Parts" + (f" ({ci + 1}/{len(chunks)})" if len(chunks) > 1 else "")
-        inner = f'<div><h1 class="page">{head}</h1><div class="sub">Item numbers are the source item numbers. Check every part and quantity before you start.</div></div>'
+        head = part_title + (f" ({ci + 1}/{len(chunks)})" if len(chunks) > 1 else "")
+        inner = f'<h2 class="page">{head}</h2>'
         inner += '<div class="parts">' + "".join(part_card(p, ctx) for p in chunk) + "</div>"
-        if ci == len(chunks) - 1 and tools:
-            cards = ""
-            for t in tools:
-                spec = f'<div>{esc(t["spec"])}</div>' if t.get("spec") else ""
-                cards += f'<div class="tool">{picture(t, ctx, "tool " + str(t.get("id")))}<b>{esc(t.get("name"))}</b>{spec}</div>'
-            inner += f'<div><h1 class="page" style="font-size:13pt">Tools</h1></div><div class="tools">{cards}</div>'
         out.append(sheet(inner))
+    # Reserve room on the last material sheet according to its occupied grid rows.
+    capacity = (4 - math.ceil(len(chunks[-1]) / 3)) * 4 if chunks else 0
+    offset = 0
+    while offset < len(tools):
+        on_material_sheet = offset == 0 and capacity > 0
+        group = tools[offset:offset + (capacity if on_material_sheet else 20)]
+        cards = []
+        for tool in group:
+            spec = f'<div>{esc(tool["spec"])}</div>' if tool.get("spec") else ""
+            cards.append(f'<div class="tool">{picture(tool, ctx, "tool " + str(tool.get("id")))}'
+                         f'<b>{esc(tool.get("name"))}</b>{spec}</div>')
+        block = f'<h2 class="page">{tool_title}</h2><div class="tools">{"".join(cards)}</div>'
+        if on_material_sheet:
+            out[-1]["html"] += block
+        else:
+            out.append(sheet(block))
+        offset += len(group)
     return out
+
+
+def render_inset(inset: dict, where: str, ctx: Ctx) -> str:
+    """Use a separate, sourced sketch for an action the main photo cannot show."""
+    if not isinstance(inset, dict) or not all(isinstance(inset.get(k), str) and inset[k].strip()
+                                              for k in ("src", "caption", "source")):
+        ctx.rep.error(f"{where}: inset requires src, caption and source")
+        return ""
+    path = ctx.path(inset["src"])
+    if not path.is_file() or path.suffix.lower() != ".svg":
+        ctx.rep.error(f"{where}: inset must be a local SVG file: {inset['src']}")
+        return ""
+    try:
+        root = ET.parse(path).getroot()
+        if root.tag != "{http://www.w3.org/2000/svg}svg" or not root.get("viewBox"):
+            raise ValueError("expected SVG with a viewBox")
+    except (ET.ParseError, ValueError) as exc:
+        ctx.rep.error(f"{where}: invalid inset {inset['src']}: {exc}")
+        return ""
+    ctx.rep.info(f"{where}: inset {inset['src']} based on {inset['source']}")
+    caption = esc(inset["caption"])
+    return (f'<figure class="inset"><img src="{data_uri(path)}" alt="{caption}">'
+            f'<figcaption>{caption}</figcaption></figure>')
 
 
 def step_html(n: int, st: dict, ctx: Ctx) -> str:
@@ -364,7 +433,10 @@ def step_html(n: int, st: dict, ctx: Ctx) -> str:
         ctx.rep.error(f"{where}: missing title")
     elif len(title) > MAX_TITLE:
         ctx.rep.warn(f"{where}: title is {len(title)} characters (max {MAX_TITLE})")
-    if not st.get("source"):
+    source = st.get("source")
+    if source:
+        ctx.rep.info(f"{where} source: {source}")
+    elif not ctx.guide:
         ctx.rep.error(f"{where}: missing source reference")
     if len(st.get("text", "")) > MAX_TEXT:
         ctx.rep.warn(f"{where}: text is {len(st['text'])} characters (max {MAX_TEXT}) — split the step or move detail to a note")
@@ -395,7 +467,7 @@ def step_html(n: int, st: dict, ctx: Ctx) -> str:
     for note in st.get("notes", []):
         lis.append(f'<div class="li note"><span class="ic">i</span><span>{esc(note)}</span></div>')
     for c in st.get("checks", []):
-        lis.append(f'<div class="li check"><span class="ic">Q</span><span>{esc(c)}</span></div>')
+        lis.append(f'<div class="li check"><span class="ic" aria-label="{ctx.label("Check", "检查")}">✓</span><span>{esc(c)}</span></div>')
     lists = f'<div class="lists">{"".join(lis)}</div>' if lis else ""
 
     extra = ""
@@ -418,11 +490,24 @@ def step_html(n: int, st: dict, ctx: Ctx) -> str:
 
     text = f'<div class="stext">{esc(st["text"])}</div>' if st.get("text") else ""
     fig = render_figure(st.get("figure"), where, ctx)
+    details = strip + lists
+    if "inset" in st:
+        inset = render_inset(st["inset"], where, ctx)
+        if inset and st.get("size") != "half":
+            details = f'<div class="detail-notes"><div>{details}</div>{inset}</div>'
+        elif inset:
+            fig = f'<div class="photo-detail"><div>{fig}</div>{inset}</div>'
+    subhead = ""
+    if source and not ctx.guide:
+        subhead = f'<div class="src">{ctx.label("Source", "来源")} · {esc(source)}</div>'
+    # The guide's reading order also applies to print and assistive technology.
+    operation = text + fig
+    if ctx.guide:
+        operation = fig + text
     return (
-        f'<div class="step {"half" if st.get("size") == "half" else "full"}">'
+        f'<article id="step-{n}" class="step {"half" if st.get("size") == "half" else "full"}">'
         f'<div class="shead"><div class="snum">{n}</div><div class="stitle"><h2>{esc(title)}</h2>'
-        f'<div class="src">SOURCE: {esc(st.get("source", "—"))}</div></div></div>'
-        f'{text}{fig}{strip}{lists}{extra}</div>'
+        f'{subhead}</div></div>{operation}{details}{extra}</article>'
     )
 
 
@@ -441,47 +526,18 @@ def step_sheets(ctx: Ctx) -> list[dict]:
     return out
 
 
-def open_items_sheet(items: list[dict]) -> dict:
-    rows = "".join(
-        f'<tr><td class="n">{k + 1}</td><td>{esc(it.get("text"))}{" <i>(found by build)</i>" if it.get("auto") else ""}</td>'
-        f'<td>{esc(it.get("source", ""))}</td><td class="box"></td><td></td></tr>'
-        for k, it in enumerate(items)
-    )
-    inner = (
-        '<div><h1 class="page">Open items</h1><div class="sub">This document is a DRAFT until every item below is closed '
-        'and the document is re-issued with a new revision.</div></div>'
-        f'<table class="grid"><tr><th>#</th><th>Open item</th><th>Source</th><th>Closed</th><th>By / date</th></tr>{rows}</table>'
-    )
-    return sheet(inner)
-
-
-def release_sheet(ctx: Ctx) -> dict:
-    revs = ctx.data.get("revisions") or [{"rev": ctx.doc.get("revision", ""), "date": ctx.doc.get("date", ""), "by": "", "change": "First issue"}]
-    rrows = "".join(f'<tr><td>{esc(r.get("rev"))}</td><td>{esc(r.get("date"))}</td><td>{esc(r.get("change"))}</td><td>{esc(r.get("by"))}</td></tr>' for r in revs)
-    so = ctx.data.get("signoff", {})
-    srows = "".join(
-        f'<tr><td class="k">{label}</td><td>{esc(so.get(key, {}).get("name", ""))}</td><td></td><td>{esc(so.get(key, {}).get("date", ""))}</td></tr>'
-        for key, label in (("prepared", "Prepared"), ("checked", "Checked"), ("approved", "Approved"))
-    )
-    figs = "".join(f"<tr><td>{esc(f)}</td></tr>" for f in ctx.figures)
-    inner = (
-        '<div><h1 class="page">Revision and sign-off</h1></div>'
-        f'<table class="grid"><tr><th>Rev</th><th>Date</th><th>Change</th><th>By</th></tr>{rrows}</table>'
-        f'<table class="grid sig"><tr><th>Role</th><th>Name</th><th>Signature</th><th>Date</th></tr>{srows}</table>'
-        f'<div><h1 class="page" style="font-size:12pt">Figure sources</h1></div><table class="grid" style="font-size:7.5pt">{figs}</table>'
-    )
-    return sheet(inner)
-
-
 # --------------------------------------------------------------------------- checks
 
 def cross_check(ctx: Ctx) -> None:
     d = ctx.doc
-    for key in ("number", "title", "revision", "mode"):
+    if ctx.data.get("profile", "work") not in ("work", "guide"):
+        ctx.rep.error("profile must be 'work' or 'guide'")
+    for key in (("title", "mode") if ctx.guide else ("number", "title", "revision", "mode")):
         if not d.get(key):
             ctx.rep.error(f"doc.{key} is required")
-    if ctx.mode not in ("photo", "illustration"):
-        ctx.rep.error("doc.mode must be 'photo' or 'illustration'")
+    modes = ("photo", "illustration", "schematic") if ctx.guide else ("photo", "illustration")
+    if ctx.mode not in modes:
+        ctx.rep.error(f"doc.mode must be one of {modes}")
     if not ctx.data.get("steps"):
         ctx.rep.error("no steps")
     seen = set()
@@ -508,7 +564,7 @@ def cross_check(ctx: Ctx) -> None:
     missing_pn = [str(p.get("item")) for p in ctx.data.get("parts", []) if not p.get("part_no")]
     texts = " ".join(str(o.get("text", "")).lower() for o in ctx.data.get("open_items", []))
     already = re.search(r"(part|drawing)\s*(/\s*drawing\s*)?(no\b|nos\b|number)", texts)
-    if missing_pn and not already:
+    if missing_pn and not already and not ctx.guide:
         ctx.auto_open.append({"text": f"Part number missing for item(s) {', '.join(missing_pn)}.", "source": "Parts list", "auto": True})
 
 
@@ -516,48 +572,64 @@ def cross_check(ctx: Ctx) -> None:
 
 def build(json_path: Path, out_dir: Path | None) -> int:
     rep = Report()
-    data = json.loads(json_path.read_text(encoding="utf-8"))
+    data = json.loads(json_path.read_text(encoding="utf-8-sig"))
     ctx = Ctx(data, json_path.parent, rep)
     cross_check(ctx)
 
     # Render every figure before counting open items: figure checks can add auto open items.
     d0 = ctx.doc
-    cover_fig = render_figure(d0["cover_figure"], "cover", ctx, free=True) if d0.get("cover_figure") else '<div class="fig free"></div>'
+    cover_fig = render_figure(d0["cover_figure"], "cover", ctx, free=True) if d0.get("cover_figure") else ""
     body = step_sheets(ctx)
     parts = parts_sheets(ctx)
     open_items = list(data.get("open_items", [])) + ctx.auto_open
     so = data.get("signoff", {})
-    if open_items:
-        status = f"DRAFT — not released for production ({len(open_items)} open items)"
+    if ctx.guide:
+        status = ctx.label("Draft", "草稿") if open_items else ctx.label("Guide", "指南")
+    elif open_items:
+        item_label = "open item" if len(open_items) == 1 else "open items"
+        status = ctx.label(f"DRAFT — not released for production ({len(open_items)} {item_label})",
+                           f"草稿，未经生产放行（{len(open_items)} 项未结）")
     elif not (so.get("approved", {}).get("name") and so.get("approved", {}).get("date")):
-        status = "Not released — sign-off incomplete"
+        status = ctx.label("Not released — sign-off incomplete", "未放行，签核未完成")
     else:
-        status = "Released"
+        status = ctx.label("Released", "已放行")
     sheets = [cover_sheet(ctx, status, cover_fig)] + parts + body
-    open_page = None
-    if open_items:
-        open_page = len(sheets) + 1
-        sheets.append(open_items_sheet(open_items))
-    sheets.append(release_sheet(ctx))
+    if d0.get("source"):
+        rep.info(f"Document source: {d0['source']}")
+    for entry in ctx.figures:
+        rep.info(f"Figure: {entry}")
+    for item in open_items:
+        rep.info(f"Open item ({item.get('source') or 'source unspecified'}): {item.get('text', '')}")
+    for revision in data.get("revisions", []):
+        rep.info("Revision: " + json.dumps(revision, ensure_ascii=False))
+    for role, person in so.items():
+        rep.info(f"Sign-off {role}: " + json.dumps(person, ensure_ascii=False))
 
     d = ctx.doc
     total = len(sheets)
-    foot_left = " · ".join(x for x in (d.get("company"), d.get("number")) if x)
+    revision = f'{ctx.label("Rev", "版本")} {d["revision"]}' if d.get("revision") else ""
+    foot_left = " · ".join(str(x) for x in (d.get("company"), d.get("number"), revision) if x)
     html_sheets = []
     for k, s in enumerate(sheets, 1):
-        bar = (f'<div class="draftbar">DRAFT — NOT RELEASED FOR PRODUCTION · {len(open_items)} open items, see page {open_page}</div>'
-               if open_items else "")
+        bar = f'<div class="draftbar">{esc(status)}</div>' if open_items and not ctx.guide else ""
+        imprint = f'<span>{esc(foot_left)}</span>' if foot_left else ""
+        page_title = f'<span>{esc(d.get("title"))}</span>' if not ctx.guide else ""
         html_sheets.append(
             f'<section class="sheet {s["cls"]}">{bar}<div class="body">{s["html"]}</div>'
-            f'<footer class="sfoot"><span>{esc(foot_left)}</span><span>{esc(d.get("title"))}</span>'
-            f'<span>Rev {esc(d.get("revision"))}</span><span>{k} / {total}</span></footer></section>'
+            f'<footer class="sfoot">{imprint}{page_title}'
+            f'<span class="folio">{k} / {total}</span></footer></section>'
         )
     tpl = TEMPLATE.read_text(encoding="utf-8")
-    out_html = tpl.replace("{{TITLE}}", esc(f'{d.get("number", "")} {d.get("title", "")} Rev {d.get("revision", "")}')).replace("{{SHEETS}}", "\n".join(html_sheets))
+    title = " · ".join(str(x) for x in (d.get("number"), d.get("title"), revision) if x)
+    out_html = (tpl.replace("{{LANG}}", esc(ctx.lang)).replace("{{PROFILE}}", "guide" if ctx.guide else "work")
+                .replace("{{TITLE}}", esc(title)).replace("{{SHEETS}}", "\n".join(html_sheets)))
 
     out_dir = out_dir or (json_path.parent / "out")
     out_dir.mkdir(parents=True, exist_ok=True)
-    slug = re.sub(r"[^A-Za-z0-9._-]+", "-", f'{d.get("number", "doc")}-{d.get("title", "")}').strip("-")
+    basename = "-".join(str(x) for x in (d.get("number"), d.get("title")) if x)
+    slug = re.sub(r"[^\w.-]+", "-", basename).strip(".-")[:120].rstrip(".") or "guide"
+    if re.match(r"^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)", slug, re.I):
+        slug = "_" + slug
     out_file = out_dir / f"{slug}.html"
     out_file.write_text(out_html, encoding="utf-8")
     rep.info(f"sheets: {total}  steps: {len(data.get('steps', []))}  open items: {len(open_items)}  status: {status}")
@@ -569,6 +641,9 @@ def build(json_path: Path, out_dir: Path | None) -> int:
 
 
 def main() -> None:
+    # Windows pipes often use a legacy code page even for an entirely UTF-8 job.
+    if not sys.stdout.isatty():
+        sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("json", type=Path)
     ap.add_argument("--out", type=Path, default=None)

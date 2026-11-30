@@ -1,7 +1,53 @@
 # Content model: `instruction.json`
 
-`build.py` turns this file into the document. Paths are relative to the JSON file.
-Fields marked * are required.
+`build.py` resolves file paths relative to `instruction.json`. Set the **top-level**
+`profile` to `"guide"` for everyday instructions or `"work"` for a controlled WI.
+Existing files without this field use `work`. Set `doc.lang` to `"en"` (default) or
+`"zh-CN"` for the generated labels. Write the supplied text and diagram labels in
+the reader's language.
+
+## Everyday guide
+
+```json
+{
+  "profile": "guide",
+  "doc": {
+    "lang": "zh-CN",
+    "title": "用聪明杯泡金骏眉",
+    "mode": "schematic",
+    "subtitle": "一人份浸泡式红茶",
+    "facts": [{ "label": "投茶量", "value": "3 g" }],
+    "preparation": "准备聪明杯、适配的滤纸、茶杯和计时器。"
+  },
+  "steps": [
+    {
+      "title": "让茶汤流入杯中",
+      "figure": {
+        "src": "figures/04-drain.svg",
+        "alt": "滤杯放在茶杯上，茶汤从底阀流入杯中。"
+      },
+      "checks": ["底部的茶汤已流尽。"]
+    }
+  ]
+}
+```
+
+The example above shows the shape of one step. Supply a local figure file for each
+step. See the repository's `examples/clever-jinjunmei/` directory for a complete
+buildable booklet. Required fields are `doc.title`, `doc.mode`, and at least one
+step with a title and figure. Choose `schematic`, `photo` or `illustration` and
+use the corresponding figure rules below.
+
+The guide cover accepts optional `doc.cover_figure`, `subtitle`, `facts` and
+`preparation`. Use facts for the settings someone needs at a glance and preparation for
+the items to have ready. Omit empty inventories. Use the shared `parts` and `tools`
+fields below when a separate materials sheet helps. Part numbers are optional in a guide.
+Use a step's optional `source` to record an equipment reference, recipe or authored
+test setting in the build report.
+
+## Controlled work instruction
+
+Fields marked * are required for this profile.
 
 ```jsonc
 {
@@ -24,7 +70,7 @@ Fields marked * are required.
       "item": 1,                   // * source item number — never renumber
       "name": "Antenna base",      // *
       "qty": 1,                    // * number or text ("as req.")
-      "part_no": "",               //   blank → open item
+      "part_no": "",               //   blank → open item for controlled work
       "torque": "",                //   e.g. "2.5 N·m"; blank is fine if not applicable
       "note": "",
       "image": "img/part-1.png",   //   picture of the part (crop or drawing)
@@ -43,11 +89,16 @@ Fields marked * are required.
       "size": "full",                                  //   "full" (default) | "half"
       "text": "Confirm the hole position first.",      //   ≤ 200 characters
       "figure": { /* figure */ },                      // *
+      "inset": {                                       //   optional action sketch
+        "src": "img/fixing-detail.svg",
+        "caption": "One screw per mounting hole",
+        "source": "Sheet 02 · Req. 3"
+      },
       "uses": [ { "item": 1, "qty": 1 } ],             //   items consumed or worked on
       "tools": ["drill"],                              //   tool ids
       "notes": ["…"],                                  //   ⓘ information
       "warnings": ["…"],                               //   ⚠ from the source only
-      "checks": ["Hole edge is free of burrs"],        //   Q: quality checks
+      "checks": ["Hole edge is free of burrs"],        //   ✓ quality checks
       "lookalike": [                                   //   look-alike part check
         { "label": "Screw 4.2 × 19", "image": "img/screw-19.png" },
         { "label": "Screw 4.2 × 25", "image": "img/screw-25.png", "wrong": true }
@@ -69,23 +120,34 @@ Fields marked * are required.
 }
 ```
 
-A step with `uses` items counts toward the cross-check: for each item with a numeric `qty`,
+For each item with a numeric `qty`,
 the sum of `uses[].qty` over all steps must equal `parts[].qty` (items worked on in several
 steps without being consumed again can set `"count": false` on the later uses).
+
+The printed booklet ends on the final operation. The production cover reflects release
+status. The build report and job JSON preserve open items with their sources, figure
+references, revisions and approval metadata.
 
 ## Figure
 
 ```jsonc
 {
-  "src": "img/step-01.jpg",   // * .jpg/.png (photo or render) or .svg (illustration/CAD)
+  "src": "img/step-01.jpg",   // * local .jpg/.png or .svg for line artwork
   "kind": "photo",            //   defaults to doc.mode
   "unedited": false,          //   photo used as shot, no prep_photo.py → no edit log needed
   "geometry": "measured",     //   illustration: "cad" | "measured" | "estimated"
   "crop": [x, y, w, h],       //   show only this part of the image (in image pixels)
   "caption": "",
+  "alt": "Drill bit aligned with the marked centre",
   "overlays": [ /* overlay */ ]
 }
 ```
+
+For a schematic, set `doc.mode` to `"schematic"` in a guide. The figure describes
+the motion or state of the object. Omit `geometry`; that field describes the dimensional
+evidence behind a technical illustration. For a photo, mark an original as `unedited`
+or supply the edit log created by `prep_photo.py`. Use `alt` to describe the action and
+its distinguishing feature. Add a visible `caption` only if it adds information.
 
 ## Overlays
 
@@ -111,4 +173,4 @@ look the same on paper whatever the image resolution.
 
 ## Built-in symbols
 
-`drill`, `driver`, `caulk-gun`, `tape`, `knife`, `wrench`, `hand`, `screw`, `two-person`.
+`drill`, `driver`, `caulk-gun`, `tape`, `knife`, `wrench`, `hand`, `screw`, `person`, `two-person`.

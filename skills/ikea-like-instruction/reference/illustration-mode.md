@@ -14,8 +14,10 @@ operator cannot match to the part is worse than a photo.
    Allowed only as a draft: set `"geometry": "estimated"` on the figure; the build adds an
    open item automatically.
 
-If none of these exist: stop. Tell the user which parts need dimensions or CAD views, and
-offer photo mode instead. Never draw from memory or "typical" proportions.
+When the task depends on fit or scale and the dimensions are missing, use a usable source
+photo or identify the specific view or measurement needed. For everyday guides that depend
+on a recognisable motion or state, use the `guide` profile's `schematic` mode and check
+the drawing against the device's actual features and operation.
 
 ## `iso.py` model
 
@@ -57,7 +59,9 @@ Workflow for one part:
 
 ## Drawing rules
 
-- One line weight for outlines (the renderer's default); thinner for hidden/dashed lines.
+- Keep part outlines consistent, make alignment lines finer and give motion arrows enough
+  weight to stand out at print size. Use the [assembly drawing conventions](visual-grammar.md#4-draw-the-assembly-action)
+  for examples of aligned connections and repeated fixing points.
 - No shading, no gradients, no textures. Light grey fill only for "new in this step".
 - Show holes, slots, threads, chamfers only if the operator needs them to orient the part.
 - Keep the viewpoint fixed across a sequence (same isometric orientation).

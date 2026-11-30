@@ -5,6 +5,12 @@ out/
 *.xlsm
 *.xlsx
 
+# Ship the printable tea example and its self-contained HTML.
+!examples/clever-jinjunmei/out/
+examples/clever-jinjunmei/out/*
+!examples/clever-jinjunmei/out/用聪明杯泡金骏眉.html
+!examples/clever-jinjunmei/out/用聪明杯泡金骏眉.pdf
+
 # Python
 __pycache__/
 *.pyc

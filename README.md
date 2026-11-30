@@ -1,31 +1,23 @@
 # ikea-like-instruction
 
-An agent skill that turns engineering sources — Excel work instructions, shop-floor photos,
-CAD views — into **visual work instructions** an operator can follow and QA can sign off.
-
-The look borrows the picture-first language of flat-pack furniture manuals: big step numbers,
-item balloons, `6×` quantity marks, zoom circles, look-alike part checks, almost no words.
-The rules are those of a controlled production document: every value traced to its source,
-nothing invented, and anything missing listed as an open item that keeps the document in
-**DRAFT** until it is resolved.
+An agent skill for building picture-first instruction booklets, from a controlled
+assembly procedure to a recipe you can follow at the kitchen counter. It produces
+self-contained HTML and an A4 portrait PDF from the same layout.
 
 Not affiliated with or endorsed by IKEA.
 
-## Two modes
+## Choose a booklet
 
-| Mode | Figures | Rule |
+| Profile | Example | What readers see |
 |---|---|---|
-| `photo` | Real photos of the real part | Only crop, straighten, tone and background edits. The subject is never retouched. Every photo carries an edit log with checksums; the background step refuses to run if it would change a subject pixel. |
-| `illustration` | Technical line illustrations | Built from real geometry: CAD views, or a millimetre model rendered by `iso.py`. Estimated geometry is allowed only as a draft and is listed as an open item automatically. |
+| `work` (default) | Assembly from an Excel WI, CAD drawing or shop-floor photos | Document and revision identifiers, release status, numbered operations and source references. Parts, specified tools and inspection criteria appear where needed. |
+| `guide` | Brewing tea, setting up a device or cleaning equipment | A cover with the essentials, illustrated actions and observable results. Quantities, settings and preparation can go directly on the cover. |
 
-## What you get
-
-- A4 portrait, self-contained HTML + PDF, one sheet per page.
-- Document number, title, revision and `page / total` on every sheet.
-- Cover with document block and release status; parts and tools sheet; one or two steps per sheet.
-- Every step: source reference, figure with overlays, parts and tools used, quality checks (Q),
-  notes (ⓘ), warnings (⚠) from the source only, optional look-alike and ✓/✕ panels.
-- Open items sheet, revision history, sign-off block, and a list of every figure's source file.
+Both profiles support photos with edit provenance and geometry-based technical
+illustrations. Guides also support original schematics of an action or state change.
+Numbered steps, motion arrows, zooms and quantity marks carry the instructions.
+Both exports end at the final step. Open items, revision and approval details stay
+in the job records.
 
 ## Install
 
@@ -47,11 +39,15 @@ PDF export uses Microsoft Edge or Google Chrome in headless mode.
 
 > Make an ikea-like instruction from `WI-012.xlsm`, photo mode.
 
-> Turn these photos and this procedure into a visual work instruction, illustration mode,
-> using the CAD views in `./cad`.
+> 用中文做一份用聪明杯泡金骏眉的图解。画清楚浸泡时滤杯放在哪里，以及怎样开始出汤。
 
-The agent follows `skills/ikea-like-instruction/SKILL.md`: read the source, audit it, plan the
-steps, prepare figures, write `instruction.json`, build, export, and check every page.
+The [Clever Dripper example](examples/clever-jinjunmei/) includes an editable Chinese
+guide and its schematic figures. Open the [printable PDF](examples/clever-jinjunmei/out/用聪明杯泡金骏眉.pdf)
+or the [self-contained HTML](examples/clever-jinjunmei/out/用聪明杯泡金骏眉.html).
+To rebuild it from the repository root, run
+`python skills/ikea-like-instruction/scripts/build.py examples/clever-jinjunmei/instruction.json`,
+then pass the resulting HTML path to `python skills/ikea-like-instruction/scripts/export_pdf.py`.
+The exporter writes the PDF beside the HTML and renders each page for review.
 
 ## Layout
 
@@ -76,8 +72,8 @@ skills/ikea-like-instruction/
 
 ## Keep company data out of this repository
 
-Work in a folder outside the repository, or in `work/` / `local/` (both ignored by git).
-Source workbooks, photos and generated manuals should never be committed here.
+Keep private job inputs and exports outside the repository or in its ignored `work/` or
+`local/` folders. The public example can be rebuilt from its checked-in assets.
 
 ## License
 

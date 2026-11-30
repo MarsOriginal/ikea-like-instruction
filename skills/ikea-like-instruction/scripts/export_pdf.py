@@ -51,6 +51,8 @@ def run(browser: str, args: list[str]) -> subprocess.CompletedProcess:
 
 
 def main() -> None:
+    if not sys.stdout.isatty():
+        sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("html", type=Path)
     ap.add_argument("--dpi", type=int, default=110)
@@ -62,7 +64,8 @@ def main() -> None:
 
     sheets = len(re.findall(r'<section class="sheet\b', html_path.read_text(encoding="utf-8")))
 
-    dom = run(browser, ["--dump-dom", url]).stdout
+    # Check fixed A4 sheets even on hosts whose default viewport uses the mobile layout.
+    dom = run(browser, ["--window-size=1280,1100", "--dump-dom", url]).stdout
     m = re.search(r'data-overflow="([^"]*)"', dom)
     if not m or 'data-checked="yes"' not in dom:
         problems.append("layout self-check did not run (could not read data-overflow from the page)")

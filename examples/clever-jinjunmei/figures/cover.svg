@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480" role="img" aria-labelledby="title desc">
+<title id="title">聪明杯与接茶杯</title>
+<desc id="desc">聪明杯架在玻璃杯上。杯盖、滤杯外肋、底部阀座和杯中的茶汤均以黑白结构线表示。</desc>
+<g stroke-linecap="round" stroke-linejoin="round">
+<g id="cup">
+<g transform="translate(376 299) scale(1.02)">
+<g transform="scale(-1 1)"><path d="M65 4Q80 -6 97 -3C117 1 125 22 120 43C115 67 95 88 64 91L54 82L60 73C81 75 98 60 105 44C113 28 106 15 94 14Q82 13 71 23Z" fill="white" stroke="#151515" stroke-width="2.5"/>
+<path d="M104 5C125 20 115 50 103 64M64 81Q83 83 96 70" fill="none" stroke="#151515" stroke-width="1"/>
+<path d="M-74 0C-74 -13 -41 -23 0 -23S74 -13 74 0L67 101Q65 122 53 126C27 136 -28 137 -54 126Q-65 122 -68 104Z" fill="white" stroke="#151515" stroke-width="2.55"/>
+<ellipse cx="0" cy="0" rx="74" ry="23" fill="none" stroke="#151515" stroke-width="1.65"/>
+<ellipse cx="0" cy="0.5" rx="68.5" ry="18" fill="none" stroke="#151515" stroke-width="1.15"/>
+<path d="M-68 35C-61 52 57 56 68 35" fill="none" stroke="#151515" stroke-width="1.35"/>
+<path d="M-68 35C-68 21 66 16 68 35" fill="none" stroke="#151515" stroke-width="1.05" stroke-dasharray="5 3"/>
+<path d="M-1 -3C-3 21 -1 23 -2 32M3 6L2 31" fill="none" stroke="#151515" stroke-width="1.3"/>
+<path d="M-13 36Q-3 41 12 35" fill="none" stroke="#151515" stroke-width="1"/>
+<path d="M-67 12L-62 97Q-61 113 -53 118C-31 128 27 128 51 118Q61 114 62 99" fill="none" stroke="#151515" stroke-width="1.05"/>
+<path d="M-56 122Q-32 134 10 131" fill="none" stroke="#151515" stroke-width="0.9"/></g>
+</g>
+</g>
+<g id="brewer">
+<g transform="translate(376 71) scale(1.02)">
+<path d="M-77 207L-78 222Q-78 226 -72 228L-67 227Q-64 224 -63 217M52 218L52 229Q53 234 58 235L67 233Q71 231 71 226L72 212" fill="white" stroke="#151515" stroke-width="2.05"/>
+<path d="M54 229Q62 232 69 228M-76 223L-68 225" fill="none" stroke="#151515" stroke-width="1"/>
+<path d="M89 -22C109 -30 135 -18 151 0C169 20 180 48 177 75C173 107 150 131 121 143C102 151 80 155 59 152L50 144L52 136C72 140 95 138 113 131C140 122 157 103 163 79C171 48 154 20 132 2C121 -6 107 -11 96 -10Z" fill="white" stroke="#151515" stroke-width="2.55"/>
+<path d="M108 -19C131 -18 156 3 167 29C185 71 163 111 137 127M57 145Q83 151 108 142" fill="none" stroke="#151515" stroke-width="1.15"/>
+<path d="M88 -23Q99 -31 111 -27L126 -19L105 -10L88 -12Z" fill="white" stroke="#151515" stroke-width="1.65"/>
+<path d="M93 -21L106 -14L119 -19" fill="none" stroke="#151515" stroke-width="1"/>
+<path d="M-91 200C-91 184 -50 172 0 172S91 184 91 200V207C91 223 50 235 0 235S-91 223 -91 207Z" fill="white" stroke="#151515" stroke-width="2.5"/>
+<path d="M-90 201C-88 217 -48 229 0 229C51 229 88 216 91 201" fill="none" stroke="#151515" stroke-width="1.35"/>
+<path d="M-87 200C-84 180 -68 160 -47 150L44 149C69 158 84 180 87 200C81 212 47 220 0 220S-75 212 -87 200Z" fill="white" stroke="#151515" stroke-width="2"/>
+<path d="M-75 197C-74 183 -64 169 -50 160M69 200Q67 186 58 178" fill="none" stroke="#151515" stroke-width="1.05"/>
+<path d="M-34 177L-32 195C-26 201 21 203 30 195L32 177" fill="none" stroke="#151515" stroke-width="1.5"/>
+<path d="M-14 190L-13 205Q-4 211 12 206L14 192M-10 202Q-1 205 10 202" fill="none" stroke="#151515" stroke-width="1.15"/>
+<path d="M-45 202Q-22 213 22 211M39 208L56 204" fill="none" stroke="#151515" stroke-width="1"/>
+<path d="M-118 -1C-118 -20 -65 -35 0 -35S118 -20 118 -1C119 2 117 7 115 13L57 158Q53 171 46 176C32 185 -26 186 -43 178Q-50 174 -55 165L-115 12Z" fill="white" stroke="#151515" stroke-width="2.65"/>
+<path d="M-104 4L-49 152Q-47 161 -38 165L27 172Q39 172 45 162L103 5" fill="none" stroke="#151515" stroke-width="1.1"/>
+<path d="M-42 163L24 169M29 169L45 154" fill="none" stroke="#151515" stroke-width="1.1"/>
+<path d="M-98 35Q-100 31 -102 34L-58 147" fill="none" stroke="#151515" stroke-width="1.05"/>
+<path d="M-79 48Q-79 44 -81 46L-42 162" fill="none" stroke="#151515" stroke-width="1.05"/>
+<path d="M-52 56Q-53 52 -55 54L-28 169" fill="none" stroke="#151515" stroke-width="1.05"/>
+<path d="M-18 60Q-20 55 -22 59L-14 172" fill="none" stroke="#151515" stroke-width="1.05"/>
+<path d="M15 59Q14 55 12 60L7 172" fill="none" stroke="#151515" stroke-width="1.05"/>
+<path d="M47 54Q46 51 44 54L24 167" fill="none" stroke="#151515" stroke-width="1.05"/>
+<path d="M76 45Q75 41 73 45L41 157" fill="none" stroke="#151515" stroke-width="1.05"/>
+<path d="M99 28Q98 25 96 30L60 128" fill="none" stroke="#151515" stroke-width="1.05"/>
+<path d="M-118 -1C-118 -20 -65 -35 0 -35S118 -20 118 -1V3C118 22 65 37 0 37S-118 22 -118 3Z" fill="white" stroke="#151515" stroke-width="2.1"/>
+<ellipse cx="0" cy="-1" rx="118" ry="34.3" fill="white" stroke="#151515" stroke-width="1.35"/>
+<ellipse cx="0" cy="-1" rx="111.5" ry="29.5" fill="none" stroke="#151515" stroke-width="1.1"/>
+<path d="M-105 -8Q-75 -26 -26 -34Q-5 -39 13 -41Q54 -40 89 -23Q99 -20 104 -13L104 -3C95 11 66 21 28 26Q-64 32 -103 7Z" fill="white" stroke="#151515" stroke-width="1.5"/>
+<path d="M-104 3Q-52 22 -2 21Q64 21 103 -6" fill="none" stroke="#151515" stroke-width="1.1"/>
+<path d="M64 -30L83 -4L94 5M69 -28L87 -5" fill="none" stroke="#151515" stroke-width="1"/>
+<path d="M-76 -5Q-44 0 -18 10M-2 -24Q31 -27 50 -20" fill="none" stroke="#151515" stroke-width="0.85"/>
+<g transform="translate(0 -4) scale(1)">
+<path d="M-118 -1C-118 -19 -64 -36 0 -36S118 -19 118 -1V3C117 22 64 36 0 36S-116 22 -118 3Z" fill="white" stroke="#151515" stroke-width="2.25"/>
+<path d="M-118 -1C-115 18 -64 31 0 31C65 31 116 17 118 -1" fill="none" stroke="#151515" stroke-width="1.25"/>
+<path d="M-93 -8C-73 -27 -14 -33 38 -26M79 15Q61 22 36 24" fill="none" stroke="#151515" stroke-width="1.05"/>
+<path d="M-51 -5L-47 -9Q-45 -12 -38 -12L31 -16Q38 -16 44 -13L53 -8V-4L47 -3L40 -7L-39 -2L-44 1L-51 0Z" fill="white" stroke="#151515" stroke-width="1.65"/>
+<path d="M-46 -6L35 -11L47 -6M-42 -1V2" fill="none" stroke="#151515" stroke-width="0.95"/>
+</g>
+</g>
+</g>
+</g>
+</svg>

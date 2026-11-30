@@ -57,3 +57,8 @@ Overlays are drawn by `build.py` as a separate layer from `instruction.json`: ba
 arrows, zoom circles, region boxes, count marks, labels, sealant paths. They never get
 burned into the photo file. Line art of a structure (e.g. a hidden bracket) may be overlaid
 as dashed line work, clearly distinguishable from the photo.
+
+When the photograph hides an action, add a separate step-level `inset` with an original
+line sketch, a short caption and the source for that action. Keep the photo large enough
+to locate the same feature. Use a zoom of the photo itself when the detail is already
+visible at its original resolution.
