@@ -22,7 +22,8 @@ from xml.etree import ElementTree as ET
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 TEMPLATE = SKILL_DIR / "assets" / "template.html"
-SYMBOLS = {"drill", "driver", "caulk-gun", "tape", "knife", "wrench", "hand", "screw", "two-person", "person"}
+SYMBOLS = {"drill", "driver", "caulk-gun", "tape", "knife", "wrench", "hand", "screw", "two-person", "person",
+           "kettle", "timer", "fork", "scissors", "hammer"}
 MAX_TITLE = 60
 MAX_TEXT = 200
 PARTS_PER_SHEET = 9
@@ -113,8 +114,9 @@ class Ctx:
     def path(self, rel: str) -> Path:
         return (self.base / rel).resolve()
 
-    def label(self, english: str, chinese: str) -> str:
-        return chinese if self.lang.lower().split("-")[0] == "zh" else english
+    def label(self, english: str) -> str:
+        """Interface label in English, or the document's own translation from `doc.labels`."""
+        return (self.doc.get("labels") or {}).get(english, english)
 
 
 # --------------------------------------------------------------------------- overlays
@@ -333,7 +335,7 @@ def cover_sheet(ctx: Ctx, status: str, fig: str) -> dict:
         rail = f'<dl class="facts">{"".join(facts)}</dl>' if facts else ""
         prep = ""
         if d.get("preparation"):
-            prep = (f'<div class="prep"><strong>{tr("Have ready", "准备")}</strong>'
+            prep = (f'<div class="prep"><strong>{tr("Have ready")}</strong>'
                     f'<span>{esc(d["preparation"])}</span></div>')
         if not fig:
             links = (f'<li><a href="#step-{n}">{esc(st.get("title"))}</a></li>'
@@ -342,13 +344,13 @@ def cover_sheet(ctx: Ctx, status: str, fig: str) -> dict:
         return sheet(f'{heading}{badges}{fig}<div class="cover-base">{rail}{prep}</div>', "cover")
 
     rows = [
-        (tr("Document no.", "文件编号"), d.get("number")), (tr("Revision", "版本"), d.get("revision")),
-        (tr("Date", "日期"), d.get("date")), (tr("Models", "适用型号"), models),
-        (tr("Figures", "图示"), tr("Photographs", "照片") if ctx.mode == "photo" else tr("Technical illustrations", "技术插图")),
-        (tr("Source", "来源"), d.get("source")), (tr("Status", "状态"), status),
+        (tr("Document no."), d.get("number")), (tr("Revision"), d.get("revision")),
+        (tr("Date"), d.get("date")), (tr("Models"), models),
+        (tr("Figures"), tr("Photographs") if ctx.mode == "photo" else tr("Technical illustrations")),
+        (tr("Source"), d.get("source")), (tr("Status"), status),
     ]
     if d.get("company"):
-        rows.insert(0, (tr("Company", "单位"), d["company"]))
+        rows.insert(0, (tr("Company"), d["company"]))
     table = "".join(f'<tr><th scope="row">{esc(k)}</th><td>{esc(v)}</td></tr>' for k, v in rows if v)
     return sheet(f'{heading}{fig}{badges}<table class="doc">{table}</table>', "cover")
 
@@ -357,15 +359,17 @@ def part_card(p: dict, ctx: Ctx) -> str:
     where = f"part {p.get('item')}"
     pic = picture(p, ctx, where)
     pn = p.get("part_no")
-    pn_html = f'<div class="meta">{ctx.label("Part no.", "零件号")} <b>{esc(pn)}</b></div>' if pn else ""
-    torque = f'<div class="meta">{ctx.label("Torque", "扭矩")} <b>{esc(p["torque"])}</b></div>' if p.get("torque") else ""
+    # Hardware-sheet layout: the part number runs vertically beside the picture, the count sits under it.
+    pn_html = f'<span class="pno" title="{ctx.label("Part no.")}">{esc(pn)}</span>' if pn else ""
+    torque = f'<div class="meta">{ctx.label("Torque")} <b>{esc(p["torque"])}</b></div>' if p.get("torque") else ""
     note = f'<div class="meta">{esc(p["note"])}</div>' if p.get("note") else ""
     qty = p.get("qty", "")
     qty_txt = f"{qty}×" if isinstance(qty, (int, float)) else esc(qty)
     return (
-        f'<div class="part"><div class="top">{ball(p.get("item"))}<span class="qty">{qty_txt}</span></div>'
-        f'{f"<div class=pic>{pic}</div>" if pic else ""}<div class="nm">{esc(p.get("name"))}</div>'
-        f'{pn_html}{torque}{note}</div>'
+        f'<div class="part"><div class="pic">{pic}{pn_html}</div>'
+        f'<div class="qty">{qty_txt}</div>'
+        f'<div class="nm">{ball(p.get("item"))}<span>{esc(p.get("name"))}</span></div>'
+        f'{torque}{note}</div>'
     )
 
 
@@ -376,8 +380,8 @@ def parts_sheets(ctx: Ctx) -> list[dict]:
         return []
     chunks = [parts[i:i + PARTS_PER_SHEET] for i in range(0, len(parts), PARTS_PER_SHEET)]
     out = []
-    part_title = ctx.label("Materials", "材料") if ctx.guide else ctx.label("Parts", "零件")
-    tool_title = ctx.label("Equipment", "用具") if ctx.guide else ctx.label("Tools", "工具")
+    part_title = ctx.label("Materials") if ctx.guide else ctx.label("Parts")
+    tool_title = ctx.label("Equipment") if ctx.guide else ctx.label("Tools")
     for ci, chunk in enumerate(chunks):
         head = part_title + (f" ({ci + 1}/{len(chunks)})" if len(chunks) > 1 else "")
         inner = f'<h2 class="page">{head}</h2>'
@@ -401,6 +405,117 @@ def parts_sheets(ctx: Ctx) -> list[dict]:
             out.append(sheet(block))
         offset += len(group)
     return out
+
+
+# --------------------------------------------------------------------------- "before you start" scenes
+# Original line drawings built from one figure so every scene shares the same hand.
+
+INK = "#111"
+
+
+def tube(d: str, w: float = 7.0) -> str:
+    """An outlined limb or rod: dark stroke with a white core."""
+    return (f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="{w + 2.8}" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<path d="{d}" fill="none" stroke="#fff" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>')
+
+
+def person(x: float, g: float, arms: tuple[str, str], mood: str = "smile", s: float = 1.0, lean: float = 0) -> str:
+    """A standing figure with its feet on y=g. Arm paths are relative to the hips (0,0 = between the feet)."""
+    face = {"smile": "M-5 -93 Q0 -88 5 -93", "frown": "M-5 -89 Q0 -94 5 -89", "flat": "M-4 -91 H4"}[mood]
+    body = (
+        tube("M-6 -44 L-8 -2", 8) + tube("M6 -44 L8 -2", 8)
+        + f'<path d="M-15 -70 Q-15 -80 -7 -80 H7 Q15 -80 15 -70 L13 -40 H-13 Z" fill="#fff" stroke="{INK}" stroke-width="2.4" stroke-linejoin="round"/>'
+        + tube(arms[0], 6.5) + tube(arms[1], 6.5)
+        + f'<circle cx="0" cy="-96" r="12.5" fill="#fff" stroke="{INK}" stroke-width="2.4"/>'
+        + f'<path d="{face}" fill="none" stroke="{INK}" stroke-width="2" stroke-linecap="round"/>'
+    )
+    return f'<g transform="translate({x} {g}) rotate({lean}) scale({s})">{body}</g>'
+
+
+def flatpack(x: float, y: float, w: float, h: float, t: float = 7) -> str:
+    """A flat-pack panel lying on the floor, drawn as a slab in oblique view."""
+    sk = h * 0.55
+    top = f"M{x} {y} L{x + w} {y} L{x + w - sk} {y + h} L{x - sk} {y + h} Z"
+    front = f"M{x - sk} {y + h} L{x + w - sk} {y + h} L{x + w - sk} {y + h + t} L{x - sk} {y + h + t} Z"
+    side = f"M{x + w} {y} L{x + w} {y + t} L{x + w - sk} {y + h + t} L{x + w - sk} {y + h} Z"
+    return "".join(f'<path d="{d}" fill="#fff" stroke="{INK}" stroke-width="2.2" stroke-linejoin="round"/>' for d in (front, side, top))
+
+
+def rug(x: float, y: float, w: float, h: float) -> str:
+    sk = h * 0.55
+    out = [f'<path d="M{x} {y} L{x + w} {y} L{x + w - sk} {y + h} L{x - sk} {y + h} Z" fill="#fff" stroke="{INK}" stroke-width="2"/>']
+    for k in range(1, 12):  # woven texture
+        fx = x + w * k / 12
+        out.append(f'<path d="M{fx:.1f} {y} L{fx - sk:.1f} {y + h}" stroke="{INK}" stroke-width=".7" opacity=".55"/>')
+    for k in range(0, 23):  # fringe on the short edges
+        fx = x - sk + w * k / 22
+        out.append(f'<path d="M{fx:.1f} {y + h} l-2 6" stroke="{INK}" stroke-width="1"/>')
+        out.append(f'<path d="M{x + w * k / 22:.1f} {y} l2 -6" stroke="{INK}" stroke-width="1"/>')
+    return "".join(out)
+
+
+ARMS_DOWN = ("M-13 -74 L-17 -42", "M13 -74 L17 -42")
+
+
+def scene(name: str) -> str:
+    g = 132
+    if name == "point":
+        inner = person(60, g, ("M-13 -74 L-17 -42", "M13 -74 L44 -96"), "smile")
+    elif name == "alone":
+        inner = (person(88, g, ("M-13 -74 L-40 -58", "M13 -74 L-20 -50"), "frown", lean=-8)
+                 + '<g transform="rotate(-14 110 80)"><rect x="-6" y="74" width="190" height="16" rx="1.5" fill="#fff" stroke="#111" stroke-width="2.4"/></g>'
+                 + '<path d="M60 26 q-4 7 0 9 q4 -2 0 -9 M72 18 q-3 6 0 8 q3 -2 0 -8" fill="#fff" stroke="#111" stroke-width="1.6"/>')
+    elif name == "two":
+        inner = (person(42, g, ("M-13 -74 L-4 -62", "M13 -74 L26 -60"), "smile")
+                 + person(178, g, ("M-13 -74 L-26 -60", "M13 -74 L4 -62"), "smile")
+                 + '<rect x="34" y="56" width="152" height="15" rx="1.5" fill="#fff" stroke="#111" stroke-width="2.4"/>')
+    elif name == "floor":
+        inner = (f'<path d="M6 {g} H214" stroke="#111" stroke-width="2"/>'
+                 + flatpack(70, 96, 120, 18) + flatpack(78, 86, 104, 14)
+                 + '<path d="M58 124 l6 -5 l4 6 l6 -6 l4 6 M150 125 l6 -5 l4 6 l6 -6" fill="none" stroke="#111" stroke-width="1.8" stroke-linejoin="round"/>')
+    elif name == "rug":
+        inner = rug(52, 98, 160, 26) + flatpack(78, 92, 116, 16) + flatpack(86, 82, 100, 13)
+    elif name == "confused":
+        inner = (person(70, g, ("M-13 -74 L4 -58", "M13 -74 L22 -58"), "frown")
+                 + '<rect x="66" y="66" width="34" height="26" rx="1" fill="#fff" stroke="#111" stroke-width="2.2" transform="rotate(-8 83 79)"/>'
+                 + '<circle cx="130" cy="30" r="15" fill="#fff" stroke="#111" stroke-width="2.2"/><text x="130" y="38" font-size="22" font-weight="800" text-anchor="middle">?</text>'
+                 + '<circle cx="104" cy="44" r="3" fill="#fff" stroke="#111" stroke-width="1.6"/><circle cx="112" cy="36" r="2" fill="#111"/>')
+    elif name == "phone":
+        inner = (person(70, g, ("M-13 -74 L-17 -42", "M13 -74 L18 -100"), "smile")
+                 + '<path d="M84 26 q10 -6 12 4 l-4 4 q-4 -4 -8 -1 Z" fill="#111"/>'
+                 + '<path d="M104 26 q8 8 0 16 M112 20 q13 14 0 28" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"/>')
+    else:
+        raise ValueError(name)
+    return f'<svg viewBox="0 0 220 140" role="img" aria-label="{esc(name)}">{inner}</svg>'
+
+
+def before_sheet(ctx: Ctx) -> list[dict]:
+    """The 'before you start' page: tools, helpers, a soft surface and where to get help."""
+    b = ctx.data.get("before")
+    if not b:
+        return []
+    tr = ctx.label
+    panels = []
+    tools = b.get("tools") or []
+    for t in tools:
+        if t not in SYMBOLS:
+            ctx.rep.error(f"before.tools: unknown symbol {t!r}")
+    if tools:
+        icons = "".join(f'<svg class="sym" viewBox="0 0 100 70"><use href="#sym-{esc(t)}" width="100" height="70"/></svg>' for t in tools if t in SYMBOLS)
+        panels.append(f'<div class="bpanel"><div class="half">{scene("point")}</div><div class="toolbox" aria-label="{tr("Tools")}">{icons}</div></div>')
+    people = b.get("people")
+    if people == 2:
+        panels.append(f'<div class="bpanel"><div class="half x">{scene("alone")}</div><div class="half">{scene("two")}</div></div>')
+    elif people == 1 and b.get("people_note"):
+        panels.append(f'<div class="bpanel"><div class="half">{scene("point")}</div><p class="bnote">{esc(b["people_note"])}</p></div>')
+    if b.get("surface"):
+        panels.append(f'<div class="bpanel"><div class="half x">{scene("floor")}</div><div class="half">{scene("rug")}</div></div>')
+    if b.get("help"):
+        panels.append(f'<div class="bpanel"><div class="half">{scene("confused")}</div>'
+                      f'<div class="half help">{scene("phone")}<p class="bnote">{esc(b["help"])}</p></div></div>')
+    if not panels:
+        return []
+    return [sheet(f'<div class="before">{"".join(panels)}</div>', "before-sheet")]
 
 
 def render_inset(inset: dict, where: str, ctx: Ctx) -> str:
@@ -467,7 +582,7 @@ def step_html(n: int, st: dict, ctx: Ctx) -> str:
     for note in st.get("notes", []):
         lis.append(f'<div class="li note"><span class="ic">i</span><span>{esc(note)}</span></div>')
     for c in st.get("checks", []):
-        lis.append(f'<div class="li check"><span class="ic" aria-label="{ctx.label("Check", "检查")}">✓</span><span>{esc(c)}</span></div>')
+        lis.append(f'<div class="li check"><span class="ic" aria-label="{ctx.label("Check")}">✓</span><span>{esc(c)}</span></div>')
     lists = f'<div class="lists">{"".join(lis)}</div>' if lis else ""
 
     extra = ""
@@ -499,15 +614,25 @@ def step_html(n: int, st: dict, ctx: Ctx) -> str:
             fig = f'<div class="photo-detail"><div>{fig}</div>{inset}</div>'
     subhead = ""
     if source and not ctx.guide:
-        subhead = f'<div class="src">{ctx.label("Source", "来源")} · {esc(source)}</div>'
+        subhead = f'<div class="src">{ctx.label("Source")} · {esc(source)}</div>'
     # The guide's reading order also applies to print and assistive technology.
     operation = text + fig
     if ctx.guide:
         operation = fig + text
+    marks = ""
+    if st.get("bag") not in (None, ""):
+        # open this hardware bag now
+        marks += f'<span class="bag" title="{ctx.label("Hardware bag")}">{esc(st["bag"])}</span>'
+    if st.get("people", 1) not in (1, None):
+        if st["people"] != 2:
+            ctx.rep.error(f"{where}: people must be 1 or 2")
+        marks += (f'<svg class="people" viewBox="0 0 130 120" role="img" aria-label="{ctx.label("Two people")}">'
+                  f'<use href="#sym-two-person" width="130" height="120"/></svg>')
+    marks = f'<div class="marks">{marks}</div>' if marks else ""
     return (
         f'<article id="step-{n}" class="step {"half" if st.get("size") == "half" else "full"}">'
         f'<div class="shead"><div class="snum">{n}</div><div class="stitle"><h2>{esc(title)}</h2>'
-        f'{subhead}</div></div>{operation}{details}{extra}</article>'
+        f'{subhead}</div>{marks}</div>{operation}{details}{extra}</article>'
     )
 
 
@@ -584,16 +709,15 @@ def build(json_path: Path, out_dir: Path | None) -> int:
     open_items = list(data.get("open_items", [])) + ctx.auto_open
     so = data.get("signoff", {})
     if ctx.guide:
-        status = ctx.label("Draft", "草稿") if open_items else ctx.label("Guide", "指南")
+        status = ctx.label("Draft") if open_items else ctx.label("Guide")
     elif open_items:
         item_label = "open item" if len(open_items) == 1 else "open items"
-        status = ctx.label(f"DRAFT — not released for production ({len(open_items)} {item_label})",
-                           f"草稿，未经生产放行（{len(open_items)} 项未结）")
+        status = ctx.label(f"DRAFT — not released for production ({len(open_items)} {item_label})")
     elif not (so.get("approved", {}).get("name") and so.get("approved", {}).get("date")):
-        status = ctx.label("Not released — sign-off incomplete", "未放行，签核未完成")
+        status = ctx.label("Not released — sign-off incomplete")
     else:
-        status = ctx.label("Released", "已放行")
-    sheets = [cover_sheet(ctx, status, cover_fig)] + parts + body
+        status = ctx.label("Released")
+    sheets = [cover_sheet(ctx, status, cover_fig)] + before_sheet(ctx) + parts + body
     if d0.get("source"):
         rep.info(f"Document source: {d0['source']}")
     for entry in ctx.figures:
@@ -607,17 +731,20 @@ def build(json_path: Path, out_dir: Path | None) -> int:
 
     d = ctx.doc
     total = len(sheets)
-    revision = f'{ctx.label("Rev", "版本")} {d["revision"]}' if d.get("revision") else ""
+    revision = f'{ctx.label("Rev")} {d["revision"]}' if d.get("revision") else ""
     foot_left = " · ".join(str(x) for x in (d.get("company"), d.get("number"), revision) if x)
     html_sheets = []
     for k, s in enumerate(sheets, 1):
         bar = f'<div class="draftbar">{esc(status)}</div>' if open_items and not ctx.guide else ""
         imprint = f'<span>{esc(foot_left)}</span>' if foot_left else ""
         page_title = f'<span>{esc(d.get("title"))}</span>' if not ctx.guide else ""
+        # Booklet folio: outer corner (left on even pages); controlled WIs keep "page / total".
+        folio = f"{k}" if ctx.guide else f"{k} / {total}"
+        side = "even" if k % 2 == 0 else "odd"
         html_sheets.append(
-            f'<section class="sheet {s["cls"]}">{bar}<div class="body">{s["html"]}</div>'
+            f'<section class="sheet {side} {s["cls"]}">{bar}<div class="body">{s["html"]}</div>'
             f'<footer class="sfoot">{imprint}{page_title}'
-            f'<span class="folio">{k} / {total}</span></footer></section>'
+            f'<span class="folio">{folio}</span></footer></section>'
         )
     tpl = TEMPLATE.read_text(encoding="utf-8")
     title = " · ".join(str(x) for x in (d.get("number"), d.get("title"), revision) if x)

@@ -1,0 +1,65 @@
+{
+  "profile": "guide",
+  "doc": {
+    "lang": "en",
+    "mode": "schematic",
+    "name": "TEKOPP",
+    "title": "Jin Jun Mei in a Clever Dripper",
+    "subtitle": "One cup · bottom-valve immersion brewer",
+    "cover_figure": {
+      "src": "figures/cover.svg",
+      "crop": [191, 0, 425, 462],
+      "alt": "Front view of the lidded Clever Dripper standing on a glass mug, its round base resting on the rim."
+    },
+    "facts": [
+      {"label": "Jin Jun Mei", "value": "3 g"},
+      {"label": "Water", "value": "200 mL"},
+      {"label": "Temperature", "value": "90 °C"},
+      {"label": "Steep", "value": "2 min"}
+    ],
+    "preparation": "Clever Dripper with lid and coaster, size 4 cone filter, scale and small dish, kettle with a thermometer, timer. A heat-proof mug of at least 250 mL that the brewer can sit on."
+  },
+  "steps": [
+    {
+      "size": "half",
+      "title": "Fold the filter and rinse it",
+      "text": "Fold the bottom and side seams, open the filter and drop it into the brewer. Stand the brewer on a mug and rinse with hot water. Move it back to the coaster and empty the mug.",
+      "figure": {
+        "src": "figures/01-filter.svg",
+        "alt": "The cone filter is opened, then rinse water runs through the filter and the valve into the mug below."
+      },
+      "source": "Clever Coffee Brewers: filter folding, rinsing and valve operation https://cleverbrewing.coffee/products/clever-dripper"
+    },
+    {
+      "size": "half",
+      "title": "Weigh the tea and tip it in",
+      "text": "Tare a small dish on the scale and weigh 3 g of Jin Jun Mei. Tip the leaves into the filter. The brewer stays on its coaster.",
+      "figure": {
+        "src": "figures/02-leaves.svg",
+        "alt": "The scale reads 3 g, then the dry leaves are tipped into the filter in the brewer."
+      },
+      "source": "Amsterdam Teas: Jin Jun Mei single-cup ratio https://amsterdamteas.com/collections/china/products/jin-jun-mei"
+    },
+    {
+      "size": "half",
+      "title": "Pour, cover and start the timer",
+      "text": "Keep the brewer on its coaster. Pour 200 mL of 90 °C water evenly over the leaves. Start the timer when you finish pouring, put the lid on and steep for 2 minutes.",
+      "figure": {
+        "src": "figures/03-steep.svg",
+        "alt": "A kettle pours into the brewer, then the lid goes on for the steep. There is no mug under the brewer."
+      },
+      "source": "Amsterdam Teas: 90 °C and 2 minutes chosen from the single-cup steeping guidance https://amsterdamteas.com/collections/china/products/jin-jun-mei"
+    },
+    {
+      "size": "half",
+      "title": "Stand it on the mug to drain",
+      "text": "When the timer goes, lift the brewer by its handle and set it squarely on the empty mug. The rim opens the valve and the tea runs out. Lift it off when only the odd drop falls.",
+      "figure": {
+        "src": "figures/04-drain.svg",
+        "alt": "Dashed lines and a down arrow show where the brewer goes. In the detail, the base rests on the mug rim and tea runs from the centre outlet."
+      },
+      "checks": ["The mug holds the tea; the brewer only drips."],
+      "source": "Clever Coffee Brewers: opening the valve on a cup rim and draining https://cleverbrewing.coffee/products/clever-dripper"
+    }
+  ]
+}

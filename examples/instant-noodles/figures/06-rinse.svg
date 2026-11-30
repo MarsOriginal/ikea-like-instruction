@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 0 800 420" role="img" aria-labelledby="title desc">
+<title id="title">Rinse the fork straight away</title>
+<desc id="desc">The fork is held under a running tap; a few drops fall.</desc>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M240 60 H420 Q440 60 440 80 V100 H400 V82 H260 V100 H240 Z" fill="white" stroke="#151515" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M330 60 V30 M310 30 H350" fill="none" stroke="#151515" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M410 108 V176 M420 108 V190 M400 108 V170" fill="none" stroke="#151515" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(300 200) rotate(8) scale(1.5)"><path d="M0 -7 L120 -6 Q132 -6 138 -12 L176 -12 L176 -8 L146 -8 L146 -4 L176 -4 L176 0 L146 0 L146 4 L176 4 L176 8 L146 8 Q140 8 134 6 L120 6 L0 7 Q-8 0 0 -7 Z" fill="white" stroke="#151515" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M380 250 q-4 8 0 10 q4 -2 0 -10" fill="white" stroke="#151515" stroke-width="1.4"/><path d="M430 262 q-4 8 0 10 q4 -2 0 -10" fill="white" stroke="#151515" stroke-width="1.4"/><path d="M404 284 q-4 8 0 10 q4 -2 0 -10" fill="white" stroke="#151515" stroke-width="1.4"/><path d="M160 330 H640" fill="none" stroke="#151515" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

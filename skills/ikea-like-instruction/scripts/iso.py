@@ -10,6 +10,7 @@ Model format (see reference/illustration-mode.md):
                                   # (x and y swap sides when azimuth changes by 90°)
   "solids": [                     # drawn in this order: list back-to-front, bottom-to-top
     {"type": "cyl", "at": [x,y,z], "r": 50, "r2": 30, "h": 20, "holes": [{"at": [x,y], "r": 2}]},
+    {"type": "cyl", "at": [x,y,z], "r": 56, "h": 100, "axis": "x", "bore": 21},  # lying down; bore = tube core
     {"type": "box", "at": [x,y,z], "size": [w,d,h], "holes": [...]},
     {"type": "ring", "at": [x,y,z], "r": 45, "w": 6},
     {"type": "poly", "points": [[x,y,z], ...], "w": 5},
@@ -78,6 +79,11 @@ def style(s: dict, fill: str = "#fff") -> str:
 
 def sample_points(s: dict) -> list:
     t = s["type"]
+    if t == "cyl" and axis_of(s) != (0.0, 0.0, 1.0):
+        a = axis_of(s)
+        end = tuple(c + s["h"] * k for c, k in zip(s["at"], a))
+        return (circle_points({"at": s["at"], "r": s["r"], "normal": a}, 16)
+                + circle_points({"at": end, "r": s.get("r2", s["r"]), "normal": a}, 16))
     if t == "cyl":
         x, y, z = s["at"]
         r, r2, h = s["r"], s.get("r2", s["r"]), s["h"]
@@ -116,7 +122,57 @@ def draw_holes(P: Proj, s: dict, top_z: float, origin) -> list[str]:
     return out
 
 
+def axis_of(s: dict) -> tuple[float, float, float]:
+    a = s.get("axis", "z")
+    if isinstance(a, str):
+        return {"x": (1.0, 0.0, 0.0), "y": (0.0, 1.0, 0.0), "z": (0.0, 0.0, 1.0)}[a]
+    n = math.sqrt(sum(c * c for c in a)) or 1
+    return tuple(c / n for c in a)
+
+
+def hull(points: list) -> list:
+    """2-D convex hull (monotone chain), counter-clockwise."""
+    pts = sorted(set((round(x, 3), round(y, 3)) for x, y in points))
+    if len(pts) < 3:
+        return pts
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    lower, upper = [], []
+    for p in pts:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 0:
+            lower.pop()
+        lower.append(p)
+    for p in reversed(pts):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], p) <= 0:
+            upper.pop()
+        upper.append(p)
+    return lower[:-1] + upper[:-1]
+
+
+def draw_cyl_axis(P: Proj, s: dict) -> list[str]:
+    """Cylinder or frustum along any axis: silhouette = hull of both end circles, plus the end that faces the viewer."""
+    a = axis_of(s)
+    start = tuple(s["at"])
+    end = tuple(c + s["h"] * k for c, k in zip(start, a))
+    r1, r2 = s["r"], s.get("r2", s["r"])
+    c1 = circle_points({"at": start, "r": r1, "normal": a}, 48)
+    c2 = circle_points({"at": end, "r": r2, "normal": a}, 48)
+    out = [f'<polygon points="{" ".join(f"{f(x)},{f(y)}" for x, y in hull([P(p) for p in c1 + c2]))}" {style(s)}/>']
+    # the visible end: +axis end if the axis points towards the viewer, otherwise the start
+    cap_c, cap_r, cap = (end, r2, c2) if P.faces_viewer(a) else (start, r1, c1)
+    out.append(f'<polygon points="{" ".join(f"{f(x)},{f(y)}" for x, y in (P(p) for p in cap))}" {style(s)}/>')
+    if s.get("bore"):  # a through-hole or tube core seen on the visible end
+        for rb, w in ((s["bore"], LINE), (s["bore"] * 0.9, THIN)):
+            ring = circle_points({"at": cap_c, "r": rb, "normal": a}, 40)
+            out.append(f'<polygon points="{" ".join(f"{f(x)},{f(y)}" for x, y in (P(p) for p in ring))}" fill="#fff" stroke="#111" stroke-width="{f(w)}"/>')
+    return out
+
+
 def draw_cyl(P: Proj, s: dict) -> list[str]:
+    if axis_of(s) != (0.0, 0.0, 1.0):
+        return draw_cyl_axis(P, s)
     x, y, z = s["at"]
     r, r2, h = s["r"], s.get("r2", s["r"]), s["h"]
     Xb, Yb, rxb, ryb = ellipse(P, (x, y, z), r)
@@ -132,6 +188,10 @@ def draw_cyl(P: Proj, s: dict) -> list[str]:
         d = f"M{f(Xb - rxb)} {f(Yb)} A{f(rxb)} {f(ryb)} 0 0 0 {f(Xb + rxb)} {f(Yb)} L{f(Xt)} {f(Yt)} Z"
         out.append(f'<path d="{d}" {st}/>')
     out += draw_holes(P, s, z + h, (x, y))
+    if s.get("bore") and r2 > 0:
+        for rb, w in ((s["bore"], LINE), (s["bore"] * 0.9, THIN)):
+            X, Y, rx, ry = ellipse(P, (x, y, z + h), rb)
+            out.append(f'<ellipse cx="{f(X)}" cy="{f(Y)}" rx="{f(rx)}" ry="{f(ry)}" fill="#fff" stroke="#111" stroke-width="{f(w)}"/>')
     return out
 
 

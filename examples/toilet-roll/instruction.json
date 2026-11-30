@@ -1,0 +1,104 @@
+{
+  "profile": "work",
+  "doc": {
+    "lang": "en",
+    "number": "WI-WC-001",
+    "title": "Toilet roll replacement",
+    "revision": "A",
+    "mode": "illustration",
+    "name": "RULLBYTE",
+    "date": "2026-11-30",
+    "company": "Mossyware Facilities",
+    "models": ["Double-arm wall holder with spring spindle"],
+    "source": "Facilities request FR-0042 (\"it's empty again\") and the holder's fitting card",
+    "badges": ["1 operator", "about 30 s", "0 tools"],
+    "cover_figure": { "src": "figures/04-free-end.svg", "geometry": "estimated", "alt": "A full roll on the wall holder with one sheet hanging free." }
+  },
+
+  "before": {
+    "tools": ["hand"],
+    "help": "Roll not found? Call Facilities on ext. 404."
+  },
+
+  "parts": [
+    { "item": 1, "name": "Toilet roll, 2-ply", "qty": 1, "part_no": "TR-2P-100", "image": "figures/part-roll.svg" },
+    { "item": 2, "name": "Spring spindle", "qty": 1, "part_no": "SP-112", "note": "Reuse. It is not part of the core.", "image": "figures/part-spindle.svg" }
+  ],
+
+  "steps": [
+    {
+      "title": "Remove the spindle and the empty core",
+      "source": "FR-0042 · item 1",
+      "text": "Lift the spindle out of both arms. Slide the empty core off and put it in the recycling.",
+      "figure": {
+        "src": "figures/01-remove.svg", "geometry": "estimated",
+        "alt": "The spindle, still carrying the empty core, is lifted up and out of the holder arms.",
+        "overlays": [
+          { "t": "arrow", "from": [420, 330], "to": [260, 250], "bend": -0.25 },
+          { "t": "balloon", "n": 2, "at": [360, 70], "to": [215, 95] },
+          { "t": "label", "text": "empty core", "at": [20, 250] }
+        ]
+      },
+      "uses": [ { "item": 2, "qty": 1 } ],
+      "checks": ["Spindle kept. Core in the recycling, not on the floor."]
+    },
+    {
+      "title": "Slide a new roll onto the spindle",
+      "source": "FR-0042 · item 2",
+      "text": "Push the roll on until both spindle ends stick out.",
+      "figure": {
+        "src": "figures/02-slide.svg", "geometry": "estimated",
+        "alt": "A new roll slides onto the spindle along its axis.",
+        "overlays": [
+          { "t": "arrow", "from": [790, 450], "to": [690, 416] },
+          { "t": "balloon", "n": 1, "at": [740, 110], "to": [600, 190] },
+          { "t": "balloon", "n": 2, "at": [60, 280], "to": [82, 160] }
+        ]
+      },
+      "uses": [ { "item": 1, "qty": 1 }, { "item": 2, "qty": 1, "count": false } ],
+      "lookalike": [
+        { "label": "Toilet roll, 100 mm wide", "image": "figures/part-roll.svg" },
+        { "label": "Kitchen roll, 230 mm wide", "image": "figures/kitchen-roll.svg", "wrong": true }
+      ]
+    },
+    {
+      "title": "Squeeze the spindle and fit it between the arms",
+      "source": "Holder fitting card · step 3",
+      "text": "Compress the spring, line both ends up with the arms and let go.",
+      "figure": {
+        "src": "figures/03-fit.svg", "geometry": "estimated",
+        "alt": "The loaded spindle sits between the two holder arms.",
+        "overlays": [
+          { "t": "arrow", "from": [640, 395], "to": [540, 361] },
+          { "t": "balloon", "n": 1, "at": [70, 540], "to": [150, 440] }
+        ]
+      },
+      "uses": [ { "item": 2, "qty": 1, "count": false } ],
+      "checks": ["The roll turns freely and does not drop out."]
+    },
+    {
+      "title": "Free one sheet for the next person",
+      "source": "FR-0042 · item 3",
+      "text": "Find the free end and let one sheet hang down.",
+      "figure": {
+        "src": "figures/04-free-end.svg", "geometry": "estimated",
+        "alt": "One sheet hangs from the roll.",
+        "crop": [0, 0, 800, 825]
+      },
+      "uses": [ { "item": 1, "qty": 1, "count": false } ],
+      "notes": ["Over or under? Not specified in the request. See open items before you argue about it."],
+      "compare": {
+        "ok": { "caption": "One sheet hanging, ready", "figure": { "src": "figures/04-free-end.svg", "geometry": "estimated" } },
+        "no": { "caption": "Free end stuck down: the next person scratches for 40 s",
+                "figure": { "src": "figures/04-stuck.svg", "geometry": "estimated",
+                            "overlays": [ { "t": "svg", "markup": "<text x='300' y='300' font-size='170' font-weight='800' text-anchor='middle' stroke='#fff' stroke-width='14' paint-order='stroke'>?</text>" } ] } }
+      }
+    }
+  ],
+
+  "open_items": [
+    { "text": "Over / under orientation not specified. Escalated to management (third time).", "source": "FR-0042 comments" }
+  ],
+  "revisions": [ { "rev": "A", "date": "2026-11-30", "by": "", "change": "First issue" } ],
+  "signoff": { "prepared": { "name": "", "date": "" }, "checked": { "name": "", "date": "" }, "approved": { "name": "", "date": "" } }
+}

@@ -1,0 +1,23 @@
+{
+ "_src": "ESTIMATED: typical 2-ply roll \u00d8112 \u00d7 100 mm, core \u00d842 mm; double-arm wall holder. Not measured.",
+ "camera": {
+  "azimuth": 45,
+  "elevation": 20
+ },
+ "solids": [
+  {
+   "type": "cyl",
+   "axis": "x",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "r": 60,
+   "h": 230,
+   "bore": 21,
+   "new": false
+  }
+ ],
+ "anchors": {}
+}

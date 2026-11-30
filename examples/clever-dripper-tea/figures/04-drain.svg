@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480" role="img" aria-labelledby="title desc">
-<title id="title">架杯出汤</title>
-<desc id="desc">沿虚线对齐杯口，把聪明杯放下。圆形详图显示托盘与杯沿接触以后，茶汤沿底部流入杯中。</desc>
+<title id="title">Drain into the cup</title>
+<desc id="desc">Lower the brewer straight onto the cup along the dashed lines. The circular detail shows the base resting on the rim and the tea running out through the centre valve.</desc>
 <g stroke-linecap="round" stroke-linejoin="round">
 <g id="contact-detail">
 <defs><clipPath id="rim-detail"><circle cx="590" cy="218" r="122.3"/></clipPath></defs><path d="M474.4 260 Q412 257 319 302 Q413 275 482.8 278 A123 123 0 1 0 474.4 260 Z" fill="white" stroke="#151515" stroke-width="1.5"/><g clip-path="url(#rim-detail)"><g transform="translate(580 226) scale(1.36)">

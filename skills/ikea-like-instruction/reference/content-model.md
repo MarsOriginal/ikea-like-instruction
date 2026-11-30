@@ -2,9 +2,11 @@
 
 `build.py` resolves file paths relative to `instruction.json`. Set the **top-level**
 `profile` to `"guide"` for everyday instructions or `"work"` for a controlled WI.
-Existing files without this field use `work`. Set `doc.lang` to `"en"` (default) or
-`"zh-CN"` for the generated labels. Write the supplied text and diagram labels in
-the reader's language.
+Existing files without this field use `work`. Interface labels ("Parts", "Tools",
+"Have ready", "Source", status text) are English. For another reading language set
+`doc.lang` (e.g. `"de"`) and translate the labels you need in `doc.labels`, keyed by the
+English label: `"labels": {"Parts": "Teile", "Tools": "Werkzeug"}`. Write the supplied
+text and diagram labels in the reader's language.
 
 ## Everyday guide
 
@@ -12,29 +14,31 @@ the reader's language.
 {
   "profile": "guide",
   "doc": {
-    "lang": "zh-CN",
-    "title": "用聪明杯泡金骏眉",
+    "lang": "en",
     "mode": "schematic",
-    "subtitle": "一人份浸泡式红茶",
-    "facts": [{ "label": "投茶量", "value": "3 g" }],
-    "preparation": "准备聪明杯、适配的滤纸、茶杯和计时器。"
+    "name": "NUDELNÖD",
+    "title": "Instant noodles in a cup",
+    "subtitle": "Dinner for one.",
+    "badges": ["1 person", "3 min"],
+    "facts": [{ "label": "Wait", "value": "3 min" }],
+    "preparation": "One cup of instant noodles, a kettle, a fork and a timer."
   },
+  "before": { "tools": ["kettle", "fork", "timer"], "help": "Stuck? Read the side of the cup." },
   "steps": [
     {
-      "title": "让茶汤流入杯中",
+      "title": "Close the lid and wait 3 minutes",
       "figure": {
-        "src": "figures/04-drain.svg",
-        "alt": "滤杯放在茶杯上，茶汤从底阀流入杯中。"
+        "src": "figures/04-wait.svg",
+        "alt": "The lid is closed with the fork across it, next to a timer set to three minutes."
       },
-      "checks": ["底部的茶汤已流尽。"]
+      "checks": ["No dry corners left at the bottom."]
     }
   ]
 }
 ```
 
 The example above shows the shape of one step. Supply a local figure file for each
-step. See the repository's `examples/clever-jinjunmei/` directory for a complete
-buildable booklet. Required fields are `doc.title`, `doc.mode`, and at least one
+step. See the repository's `examples/` directory for complete buildable booklets. Required fields are `doc.title`, `doc.mode`, and at least one
 step with a title and figure. Choose `schematic`, `photo` or `illustration` and
 use the corresponding figure rules below.
 
@@ -44,6 +48,23 @@ the items to have ready. Omit empty inventories. Use the shared `parts` and `too
 fields below when a separate materials sheet helps. Part numbers are optional in a guide.
 Use a step's optional `source` to record an equipment reference, recipe or authored
 test setting in the build report.
+
+## Before you start (both profiles)
+
+An optional top-level `before` adds the classic second page: framed scenes, the wrong way
+crossed out. Include only panels that apply.
+
+| Field | Draws |
+|---|---|
+| `tools` | a person pointing at a box of tool symbols (see built-in symbols) |
+| `people: 2` | one person struggling alone ✕ next to two people carrying together ✓ |
+| `surface: true` | parts on a bare floor ✕ next to parts on a rug ✓ |
+| `help` | a confused reader, then a phone call, with your help text (who to call) |
+
+## Step marks (both profiles)
+
+`"bag": 2` on a step shows a hardware-bag mark: open bag 2 now. `"people": 2` shows a
+two-person mark beside the title for a lift or a hold that needs a second pair of hands.
 
 ## Controlled work instruction
 
@@ -173,4 +194,5 @@ look the same on paper whatever the image resolution.
 
 ## Built-in symbols
 
-`drill`, `driver`, `caulk-gun`, `tape`, `knife`, `wrench`, `hand`, `screw`, `person`, `two-person`.
+`drill`, `driver`, `caulk-gun`, `tape`, `knife`, `wrench`, `hammer`, `scissors`, `hand`, `screw`,
+`kettle`, `timer`, `fork`, `person`, `two-person`.

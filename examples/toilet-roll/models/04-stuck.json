@@ -1,0 +1,104 @@
+{
+ "_src": "ESTIMATED: typical 2-ply roll \u00d8112 \u00d7 100 mm, core \u00d842 mm; double-arm wall holder. Not measured.",
+ "camera": {
+  "azimuth": 45,
+  "elevation": 20
+ },
+ "solids": [
+  {
+   "type": "box",
+   "at": [
+    -70,
+    -8,
+    36
+   ],
+   "size": [
+    140,
+    8,
+    48
+   ]
+  },
+  {
+   "type": "box",
+   "at": [
+    -64,
+    0,
+    50
+   ],
+   "size": [
+    8,
+    80,
+    20
+   ]
+  },
+  {
+   "type": "cyl",
+   "axis": "x",
+   "at": [
+    -56,
+    70,
+    60
+   ],
+   "r": 7,
+   "h": 112,
+   "new": false
+  },
+  {
+   "type": "cyl",
+   "axis": "x",
+   "at": [
+    -59,
+    70,
+    60
+   ],
+   "r": 10,
+   "h": 4,
+   "new": false
+  },
+  {
+   "type": "cyl",
+   "axis": "x",
+   "at": [
+    55,
+    70,
+    60
+   ],
+   "r": 10,
+   "h": 4,
+   "new": false
+  },
+  {
+   "type": "cyl",
+   "axis": "x",
+   "at": [
+    -50,
+    70,
+    60
+   ],
+   "r": 56,
+   "h": 100,
+   "bore": 21,
+   "new": false
+  },
+  {
+   "type": "box",
+   "at": [
+    56,
+    0,
+    50
+   ],
+   "size": [
+    8,
+    80,
+    20
+   ]
+  }
+ ],
+ "anchors": {
+  "roll": [
+   0,
+   126,
+   60
+  ]
+ }
+}

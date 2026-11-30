@@ -1,0 +1,92 @@
+{
+  "profile": "guide",
+  "doc": {
+    "lang": "en",
+    "mode": "schematic",
+    "name": "NUDELNÖD",
+    "title": "Instant noodles in a cup",
+    "subtitle": "Dinner for one. Serves 1, generously. No screws left over.",
+    "cover_figure": {
+      "src": "figures/cover.svg",
+      "alt": "A closed cup of instant noodles with a fork across the lid and steam rising."
+    },
+    "badges": ["1 person", "3 min", "0 screws"],
+    "facts": [
+      {"label": "Water", "value": "to the line"},
+      {"label": "Temperature", "value": "just boiled"},
+      {"label": "Wait", "value": "3 min"},
+      {"label": "Patience", "value": "all of it"}
+    ],
+    "preparation": "One cup of instant noodles, a kettle, a fork and a timer. Check the side of your cup: if its own directions differ, the cup wins."
+  },
+  "before": {
+    "tools": ["kettle", "fork", "timer"],
+    "help": "Stuck? Read the side of the cup. Still stuck? Phone a friend who owns a kettle."
+  },
+  "steps": [
+    {
+      "size": "half",
+      "title": "Peel the lid back halfway",
+      "text": "Pull the tab and peel the lid back to the middle. Not all the way: you will need it again in step 4.",
+      "figure": {
+        "src": "figures/01-peel.svg",
+        "alt": "The lid is peeled from the front tab back to the middle and folded up."
+      }
+    },
+    {
+      "size": "half",
+      "title": "Tip the flavour sachet over the noodles",
+      "text": "Tear the sachet at the notch and empty it onto the noodle block.",
+      "figure": {
+        "src": "figures/02-sachet.svg",
+        "alt": "A sachet torn at one corner is tipped over the cup and the seasoning falls in."
+      },
+      "notes": ["Some cups put the oil sachet in last. If yours says so, keep it for step 5."]
+    },
+    {
+      "title": "Pour just-boiled water to the inside line",
+      "text": "The fill line is printed on the inside of the cup. Stop when the water reaches it.",
+      "figure": {
+        "src": "figures/03-pour.svg",
+        "alt": "A kettle pours into the cup. The dashed fill line is inside the cup, just below the rim.",
+        "overlays": [
+          { "t": "zoom", "from": [300, 228, 34], "at": [640, 340, 96] },
+          { "t": "label", "text": "fill line", "at": [640, 462], "anchor": "middle" }
+        ]
+      },
+      "warnings": ["The cup and the water are hot. Hold the cup by the base, and keep it on a flat surface while pouring."],
+      "checks": ["Water level is on the line, not over the rim."]
+    },
+    {
+      "title": "Close the lid and wait 3 minutes",
+      "text": "Fold the lid back down and rest the fork on top to keep it shut. Start the timer.",
+      "figure": {
+        "src": "figures/04-wait.svg",
+        "alt": "The lid is closed with the fork lying across it, next to a timer set to three minutes."
+      },
+      "compare": {
+        "ok": { "caption": "3 min: soft noodles", "figure": { "src": "figures/04-ok.svg" } },
+        "no": { "caption": "1 min: crunchy, regret", "figure": { "src": "figures/04-no.svg" } }
+      }
+    },
+    {
+      "size": "half",
+      "title": "Stir, twirl and eat",
+      "text": "Peel the lid off, stir from the bottom so the seasoning mixes in, then twirl.",
+      "figure": {
+        "src": "figures/05-eat.svg",
+        "alt": "A fork goes into the cup and twirls the soft noodles."
+      },
+      "checks": ["No dry corners left at the bottom."]
+    },
+    {
+      "size": "half",
+      "title": "Rinse the fork straight away",
+      "text": "Future you, at 11 pm tomorrow, says thank you.",
+      "figure": {
+        "src": "figures/06-rinse.svg",
+        "alt": "The fork is held under a running tap."
+      }
+    }
+  ]
+}

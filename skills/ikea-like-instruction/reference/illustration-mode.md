@@ -26,7 +26,7 @@ listed order (list back-to-front, bottom-to-top). Supported solids:
 
 | type | fields | use for |
 |---|---|---|
-| `cyl` | `at` [x,y,z] (centre of bottom face), `r`, optional `r2` (top radius → frustum), `h` | discs, flanges, cones, posts, screws, dowels |
+| `cyl` | `at` [x,y,z] (centre of the start face), `r`, optional `r2` (end radius → frustum), `h`, optional `axis` (`"x"`, `"y"`, `"z"` or a vector; default `"z"`), optional `bore` (radius of a tube core or through-hole on the visible end) | discs, flanges, cones, posts, screws and dowels lying down, rolls, spindles |
 | `box` | `at` [x,y,z] (min corner), `size` [w,d,h] | panels, brackets, blocks |
 | `holes` | on a `cyl`/`box`: list of `{at:[x,y], r}` on its top face | screw holes, cable holes |
 | `ring` | `at`, `r`, `w` (bead width) | sealant beads, O-rings |
